@@ -1,0 +1,9 @@
+{
+  "name": "Fernhill admin",
+  "short_name": "Fernhill",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#ECEEE9",
+  "background_color": "#ECEEE9",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

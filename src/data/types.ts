@@ -1,0 +1,72 @@
+export type CatColor = "gray" | "blue" | "violet" | "pink" | "red" | "amber" | "green" | "teal";
+
+export type Role = "owner" | "admin" | "member" | "viewer";
+export type UserStatus = "active" | "invited" | "suspended";
+export type Severity = "info" | "warning" | "critical";
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  status: UserStatus;
+  teamId: string | null;
+  lastActiveAt: string | null;
+  joinedAt: string;
+  invitedAt: string | null;
+  twoFactor: boolean;
+}
+
+export interface Team {
+  id: string;
+  name: string;
+  description: string;
+  color: CatColor;
+}
+
+export interface AuditEvent {
+  id: string;
+  at: string;
+  actorId: string;
+  /** Lower-case verb phrase that follows the actor's name, e.g. "suspended Sam Whitfield". */
+  action: string;
+  targetId: string | null;
+  severity: Severity;
+}
+
+export interface Settings {
+  workspaceName: string;
+  workspaceSlug: string;
+  require2fa: "off" | "admins" | "everyone";
+  sessionLength: "8h" | "24h" | "7d" | "30d";
+}
+
+export interface State {
+  users: User[];
+  teams: Team[];
+  events: AuditEvent[];
+  settings: Settings;
+  signedIn: boolean;
+}
+
+export const ROLE_LABEL: Record<Role, string> = {
+  owner: "Owner",
+  admin: "Admin",
+  member: "Member",
+  viewer: "Viewer",
+};
+
+export const STATUS_LABEL: Record<UserStatus, string> = {
+  active: "Active",
+  invited: "Invited",
+  suspended: "Suspended",
+};
+
+export const STATUS_COLOR: Record<UserStatus, CatColor> = {
+  active: "green",
+  invited: "blue",
+  suspended: "gray",
+};
+
+/** Fixed order for new categories, so neighbouring teams never share a colour. */
+export const TEAM_COLORS: CatColor[] = ["blue", "violet", "teal", "amber", "pink", "green", "red", "gray"];
