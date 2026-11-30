@@ -46,3 +46,32 @@ export function isEmail(value: string) {
 export function plural(n: number, one: string, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`;
 }
+
+/* Calendar dates (YYYY-MM-DD, local time) for the board, timeline and forms. */
+
+export function isoDate(d: Date) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+export function fromIsoDate(value: string) {
+  const [y, m, d] = value.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+export function addDays(d: Date, n: number) {
+  const next = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  next.setDate(next.getDate() + n);
+  return next;
+}
+
+export function daysBetween(from: Date, to: Date) {
+  const start = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  return Math.round((start(to) - start(from)) / DAY);
+}
+
+export function shortDate(value: string) {
+  return fromIsoDate(value).toLocaleDateString("en", { day: "numeric", month: "short" });
+}
+
+export const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

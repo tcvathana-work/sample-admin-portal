@@ -70,3 +70,43 @@ export const STATUS_COLOR: Record<UserStatus, CatColor> = {
 
 /** Fixed order for new categories, so neighbouring teams never share a colour. */
 export const TEAM_COLORS: CatColor[] = ["blue", "violet", "teal", "amber", "pink", "green", "red", "gray"];
+
+/* Sample work items, used by the board, timeline and form demos. */
+
+export type TaskStatus = "todo" | "doing" | "review" | "done";
+export type Priority = "urgent" | "high" | "normal" | "low";
+
+export interface Task {
+  id: string;
+  title: string;
+  status: TaskStatus;
+  priority: Priority;
+  teamId: string | null;
+  assigneeId: string | null;
+  /** Local calendar dates, YYYY-MM-DD. */
+  start: string;
+  due: string;
+  labels: string[];
+}
+
+export const TASK_STATUSES: { id: TaskStatus; label: string; color: CatColor }[] = [
+  { id: "todo", label: "Not started", color: "gray" },
+  { id: "doing", label: "In progress", color: "blue" },
+  { id: "review", label: "In review", color: "violet" },
+  { id: "done", label: "Done", color: "green" },
+];
+
+export const PRIORITY_LABEL: Record<Priority, string> = {
+  urgent: "Urgent",
+  high: "High",
+  normal: "Normal",
+  low: "Low",
+};
+
+export const LABELS: { id: string; name: string; color: CatColor }[] = [
+  { id: "security", name: "Security", color: "red" },
+  { id: "access", name: "Access", color: "blue" },
+  { id: "billing", name: "Billing", color: "amber" },
+  { id: "onboarding", name: "Onboarding", color: "teal" },
+  { id: "compliance", name: "Compliance", color: "violet" },
+];

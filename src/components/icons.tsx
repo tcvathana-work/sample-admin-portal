@@ -1,5 +1,5 @@
-import type { CatColor, Severity, UserStatus } from "../data/types";
-import { STATUS_COLOR } from "../data/types";
+import type { CatColor, Severity, TaskStatus, UserStatus } from "../data/types";
+import { STATUS_COLOR, TASK_STATUSES } from "../data/types";
 
 type IconProps = { className?: string };
 
@@ -153,6 +153,64 @@ export function SeverityGlyph({ severity }: { severity: Severity }) {
   return (
     <svg {...stroke(12)}>
       <path d="M6 1.8 10.6 10H1.4z" />
+    </svg>
+  );
+}
+
+export const IconSwatch = ({ className }: IconProps) => (
+  <svg {...stroke(16)} className={className}>
+    <path d="M8 2.5a5.5 5.5 0 1 0 0 11c.9 0 1.3-.6 1.1-1.3-.3-.9.2-1.7 1.2-1.7h1.4c1 0 1.8-.8 1.8-1.8C13.5 5 11 2.5 8 2.5" />
+    <circle cx="5.4" cy="7.2" r=".6" fill="currentColor" />
+    <circle cx="7.8" cy="5.3" r=".6" fill="currentColor" />
+    <circle cx="10.4" cy="6.3" r=".6" fill="currentColor" />
+  </svg>
+);
+
+export const IconComponents = ({ className }: IconProps) => (
+  <svg {...stroke(16)} className={className}>
+    <path d="m8 1.8 2.4 2.4L8 6.6 5.6 4.2zM8 9.4l2.4 2.4L8 14.2l-2.4-2.4zM4.2 5.6l2.4 2.4-2.4 2.4L1.8 8zM11.8 5.6 14.2 8l-2.4 2.4L9.4 8z" />
+  </svg>
+);
+
+export const IconForm = ({ className }: IconProps) => (
+  <svg {...stroke(16)} className={className}>
+    <rect x="2.5" y="2.5" width="11" height="3.5" rx="1" />
+    <rect x="2.5" y="8.5" width="3" height="3" rx=".8" />
+    <path d="m3.2 10 .7.7 1.1-1.2M7.5 10h6" />
+  </svg>
+);
+
+export const IconBoard = ({ className }: IconProps) => (
+  <svg {...stroke(16)} className={className}>
+    <rect x="2" y="2.5" width="3.5" height="11" rx="1" />
+    <rect x="6.25" y="2.5" width="3.5" height="7.5" rx="1" />
+    <rect x="10.5" y="2.5" width="3.5" height="9" rx="1" />
+  </svg>
+);
+
+export const IconTimeline = ({ className }: IconProps) => (
+  <svg {...stroke(16)} className={className}>
+    <path d="M2 3.5h6M5 8h7M8 12.5h6" strokeWidth="2" />
+  </svg>
+);
+
+/** Work progress: empty, half, three-quarters, then filled with a check. */
+export function TaskMark({ status, className }: { status: TaskStatus; className?: string }) {
+  const color = TASK_STATUSES.find((s) => s.id === status)!.color;
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className={className} style={{ color: `var(--color-cat-${color})` }}>
+      {status === "done" ? (
+        <>
+          <circle cx="6" cy="6" r="5" fill="currentColor" />
+          <path d="m3.7 6.1 1.5 1.5 3.1-3.2" fill="none" stroke="var(--color-sheet)" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      ) : (
+        <>
+          <circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.3" />
+          {status === "doing" && <path d="M6 1.4a4.6 4.6 0 0 1 0 9.2z" fill="currentColor" />}
+          {status === "review" && <path d="M6 6V1.4a4.6 4.6 0 1 1-4.6 4.6z" fill="currentColor" />}
+        </>
+      )}
     </svg>
   );
 }

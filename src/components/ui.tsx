@@ -8,9 +8,10 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
+  type TextareaHTMLAttributes,
 } from "react";
 import { createPortal } from "react-dom";
-import type { CatColor, Severity } from "../data/types";
+import type { CatColor, Priority, Severity } from "../data/types";
 import type { SaveStatus } from "../lib/hooks";
 import { IconChevron, SeverityGlyph } from "./icons";
 
@@ -634,3 +635,182 @@ export function ConfirmDialog({
     </Modal>
   );
 }
+
+/* More form controls */
+
+export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={cx(inputBase, boxed, "min-h-24 resize-y leading-relaxed aria-invalid:border-redline", className)} {...props} />;
+}
+
+/** Label, control, then either the error or a hint. Pass the control's id as `htmlFor`; it gets `${htmlFor}-note` for aria-describedby. */
+export function FormField({ label, htmlFor, hint, error, optional, children }: { label: string; htmlFor: string; hint?: string; error?: string; optional?: boolean; children: ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={htmlFor} className="block text-sm font-medium">
+        {label}
+        {optional && <span className="ml-1 font-normal text-pencil">(optional)</span>}
+      </label>
+      {children}
+      {error ? (
+        <p id={`${htmlFor}-note`} className="text-sm text-redline">
+          {error}
+        </p>
+      ) : (
+        hint && (
+          <p id={`${htmlFor}-note`} className="text-xs text-pencil">
+            {hint}
+          </p>
+        )
+      )}
+    </div>
+  );
+}
+
+export function Checkbox({ checked, onChange, label, description, disabled }: { checked: boolean; onChange: (checked: boolean) => void; label: ReactNode; description?: string; disabled?: boolean }) {
+  const id = useId();
+  return (
+    <div className="flex items-start gap-2.5">
+      <span className="relative mt-0.5 inline-flex size-4 shrink-0">
+        <input
+          id={id}
+          type="checkbox"
+          checked={checked}
+          disabled={disabled}
+          aria-describedby={description ? `${id}-d` : undefined}
+          onChange={(e) => onChange(e.target.checked)}
+          className="peer tap size-4 cursor-pointer appearance-none rounded-sm border border-rule bg-sheet transition-colors checked:border-ink checked:bg-ink hover:border-pencil disabled:cursor-default disabled:opacity-50"
+        />
+        <svg viewBox="0 0 16 16" aria-hidden="true" className="pointer-events-none absolute inset-0 hidden text-sheet peer-checked:block">
+          <path d="m4.5 8.2 2.3 2.3 4.7-4.9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+      <label htmlFor={id} className="cursor-pointer text-sm">
+        {label}
+        {description && (
+          <span id={`${id}-d`} className="block text-xs text-pencil">
+            {description}
+          </span>
+        )}
+      </label>
+    </div>
+  );
+}
+
+export interface RadioOption extends Option {
+  description?: string;
+  adornment?: ReactNode;
+}
+
+/** Native radios styled as pills, or as cards when the options need a sentence each. */
+export function RadioGroup({ legend, name, options, value, onChange, layout = "pills" }: { legend: string; name: string; options: RadioOption[]; value: string; onChange: (value: string) => void; layout?: "pills" | "cards" }) {
+  return (
+    <fieldset>
+      <legend className="mb-1.5 text-sm font-medium">{legend}</legend>
+      <div className={layout === "cards" ? "grid gap-2 sm:grid-cols-3" : "flex flex-wrap gap-2"}>
+        {options.map((o) => {
+          const active = o.value === value;
+          return (
+            <label
+              key={o.value}
+              className={cx(
+                "tap cursor-pointer rounded-md border bg-sheet text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink",
+                layout === "cards" ? "block px-3 py-2.5" : "inline-flex items-center gap-1.5 px-3 py-1.5",
+                active ? "border-ink font-medium text-ink" : "border-rule text-ink-soft hover:border-pencil",
+              )}
+            >
+              <input type="radio" name={name} value={o.value} checked={active} onChange={() => onChange(o.value)} className="sr-only" />
+              {o.adornment}
+              {layout === "cards" ? (
+                <>
+                  <span className="flex items-center gap-1.5">
+                    <span aria-hidden="true" className={cx("size-2 rounded-full border", active ? "border-ink bg-ink" : "border-faint")} />
+                    {o.label}
+                  </span>
+                  {o.description && <span className="mt-0.5 block text-xs font-normal text-pencil">{o.description}</span>}
+                </>
+              ) : (
+                o.label
+              )}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+export function Switch({ checked, onChange, label, description }: { checked: boolean; onChange: (checked: boolean) => void; label: string; description?: string }) {
+  const id = useId();
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <label htmlFor={id} className="cursor-pointer text-sm">
+        <span className="font-medium">{label}</span>
+        {description && (
+          <span id={`${id}-d`} className="block text-xs text-pencil">
+            {description}
+          </span>
+        )}
+      </label>
+      <button
+        id={id}
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-describedby={description ? `${id}-d` : undefined}
+        onClick={() => onChange(!checked)}
+        className={cx("tap relative inline-flex h-5 w-9 shrink-0 rounded-md border transition-colors", checked ? "border-ink bg-ink" : "border-rule bg-paper-deep")}
+      >
+        <span aria-hidden="true" className={cx("absolute top-0.5 left-0.5 size-3.5 rounded-sm bg-sheet transition-transform motion-reduce:transition-none", checked && "translate-x-4")} />
+      </button>
+    </div>
+  );
+}
+
+/** Saves on blur or Enter, never on each keystroke, so typing a year can pass through invalid dates. */
+export function DateInput({ value, onSave, label, min }: { value: string; onSave: (value: string) => void; label: string; min?: string }) {
+  const [draft, setDraft] = useState(value);
+  useEffect(() => setDraft(value), [value]);
+  const commit = () => {
+    if (draft !== value && (draft === "" || !Number.isNaN(Date.parse(draft)))) onSave(draft);
+  };
+  return (
+    <Input
+      type="date"
+      aria-label={label}
+      value={draft}
+      min={min}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+      }}
+      className="num"
+    />
+  );
+}
+
+export function PriorityBadge({ priority, showNormal = false }: { priority: Priority; showNormal?: boolean }) {
+  if (priority === "urgent") return <span className="rounded-sm bg-redline px-1.5 py-0.5 text-badge font-semibold text-sheet">Urgent</span>;
+  if (priority === "high") return <span className="rounded-sm bg-redline-soft px-1.5 py-0.5 text-badge font-semibold text-redline">High</span>;
+  if (priority === "low") return <span className="text-badge font-semibold text-faint">Low</span>;
+  return showNormal ? <span className="rounded-sm bg-paper px-1.5 py-0.5 text-badge font-semibold text-pencil">Normal</span> : null;
+}
+
+export function EmptyAvatar({ size = 24 }: { size?: 20 | 24 | 32 }) {
+  return <span aria-hidden="true" className={cx("inline-block shrink-0 rounded-full border border-dashed border-faint", size === 32 ? "size-8" : size === 24 ? "size-6" : "size-5")} />;
+}
+
+export function Banner({ children, onDismiss }: { children: ReactNode; onDismiss?: () => void }) {
+  return (
+    <div className="flex items-center gap-3 border-b border-rule bg-paper px-4 py-2 text-sm md:px-8">
+      <div className="min-w-0 flex-1">{children}</div>
+      {onDismiss && (
+        <button type="button" aria-label="Dismiss" onClick={onDismiss} className="tap rounded-md px-1.5 text-base leading-none text-pencil hover:bg-paper-deep hover:text-ink">
+          ×
+        </button>
+      )}
+    </div>
+  );
+}
+
+export const linkClass = "font-medium text-ink underline decoration-rule underline-offset-2 hover:decoration-ink";

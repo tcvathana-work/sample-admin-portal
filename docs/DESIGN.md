@@ -276,6 +276,7 @@ On `lg` and up, split the screen. On the left is a `paper` panel with the logo, 
 - **Audit log** (`/audit`): events grouped by day, a severity segmented control, search, and a print layout.
 - **Settings** (`/settings`): workspace and security fields that save as you go, plus a confirmed reset of the sample data.
 - **Sign in** (`/sign-in`): the split auth screen, with a drawing of the Users page and the one `mark-draw` flourish.
+- **Sample UI** (`/ui/*`): living reference pages for this document. Foundations (tokens, type, marks, icons), Components (the core set), Forms (explicit save, quick add, edit in place), Board (drag and drop) and Timeline. Work items there use their own progress marks: not started (empty circle, `cat-gray`), in progress (half, `cat-blue`), in review (three-quarters, `cat-violet`) and done (filled with a check, `cat-green`).
 
 ## Interaction patterns
 

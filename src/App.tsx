@@ -1,14 +1,19 @@
 import type { ReactNode } from "react";
-import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router";
+import { Link, Navigate, RouterProvider, createBrowserRouter, useLocation } from "react-router";
 import { StoreProvider, useStore } from "./data/store";
 import { Shell } from "./components/Shell";
-import { EmptyState, Page } from "./components/ui";
+import { EmptyState, Page, linkClass } from "./components/ui";
 import AuditLog from "./pages/AuditLog";
 import Overview from "./pages/Overview";
 import Settings from "./pages/Settings";
 import SignIn from "./pages/SignIn";
 import Teams from "./pages/Teams";
 import Users from "./pages/Users";
+import Board from "./pages/sample/Board";
+import Components from "./pages/sample/Components";
+import Forms from "./pages/sample/Forms";
+import Foundations from "./pages/sample/Foundations";
+import Timeline from "./pages/sample/Timeline";
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { state } = useStore();
@@ -23,7 +28,7 @@ function NotFound() {
       <EmptyState
         title="There’s no page here"
         action={
-          <Link to="/" className="text-sm font-medium underline decoration-rule underline-offset-2 hover:decoration-ink">
+          <Link to="/" className={`text-sm ${linkClass}`}>
             Go to the overview
           </Link>
         }
@@ -34,28 +39,36 @@ function NotFound() {
   );
 }
 
+// A data router, so pages can use useBlocker to guard unsaved changes.
+const router = createBrowserRouter([
+  { path: "/sign-in", element: <SignIn /> },
+  {
+    element: (
+      <RequireAuth>
+        <Shell />
+      </RequireAuth>
+    ),
+    children: [
+      { index: true, element: <Overview /> },
+      { path: "users", element: <Users /> },
+      { path: "teams", element: <Teams /> },
+      { path: "audit", element: <AuditLog /> },
+      { path: "settings", element: <Settings /> },
+      { path: "ui", element: <Navigate to="/ui/foundations" replace /> },
+      { path: "ui/foundations", element: <Foundations /> },
+      { path: "ui/components", element: <Components /> },
+      { path: "ui/forms", element: <Forms /> },
+      { path: "ui/board", element: <Board /> },
+      { path: "ui/timeline", element: <Timeline /> },
+      { path: "*", element: <NotFound /> },
+    ],
+  },
+]);
+
 export default function App() {
   return (
     <StoreProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/sign-in" element={<SignIn />} />
-          <Route
-            element={
-              <RequireAuth>
-                <Shell />
-              </RequireAuth>
-            }
-          >
-            <Route index element={<Overview />} />
-            <Route path="users" element={<Users />} />
-            <Route path="teams" element={<Teams />} />
-            <Route path="audit" element={<AuditLog />} />
-            <Route path="settings" element={<Settings />} />
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      <RouterProvider router={router} />
     </StoreProvider>
   );
 }

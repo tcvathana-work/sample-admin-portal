@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type ComponentType } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router";
 import { useNeedsYou, useStore } from "../data/store";
 import { ROLE_LABEL } from "../data/types";
-import { IconAudit, IconMenu, IconOverview, IconSearch, IconSettings, IconTeams, IconUsers, Logo, TeamTile } from "./icons";
+import { IconAudit, IconBoard, IconComponents, IconForm, IconMenu, IconOverview, IconSearch, IconSettings, IconSwatch, IconTeams, IconTimeline, IconUsers, Logo, TeamTile } from "./icons";
 import { Avatar, Drawer, Menu, cx } from "./ui";
 
 interface NavItem {
@@ -22,6 +22,36 @@ function Wordmark() {
   );
 }
 
+function NavList({ items }: { items: NavItem[] }) {
+  return (
+    <ul className="space-y-0.5">
+      {items.map(({ to, label, icon: Icon, count }) => (
+        <li key={to}>
+          <NavLink
+            to={to}
+            end={to === "/"}
+            className={({ isActive }) =>
+              cx("tap flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors", isActive ? "font-semibold text-ink" : "text-ink-soft hover:bg-paper-deep hover:text-ink")
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <Icon className={isActive ? "text-ink" : "text-pencil"} />
+                <span className={cx("-mx-1 px-1", isActive && "mark")}>{label}</span>
+                {count !== undefined && (
+                  <span className="mark num ml-auto px-1.5 text-badge font-semibold text-ink" aria-label={`${count} need you`}>
+                    {count}
+                  </span>
+                )}
+              </>
+            )}
+          </NavLink>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Sidebar() {
   const { state, me, actions } = useStore();
   const needs = useNeedsYou();
@@ -30,6 +60,7 @@ function Sidebar() {
   const location = useLocation();
   const [query, setQuery] = useState("");
   const searchId = useId();
+  const sampleId = useId();
 
   const nav: NavItem[] = [
     { to: "/", label: "Overview", icon: IconOverview, count: needs.count || undefined },
@@ -37,6 +68,14 @@ function Sidebar() {
     { to: "/teams", label: "Teams", icon: IconTeams },
     { to: "/audit", label: "Audit log", icon: IconAudit },
     { to: "/settings", label: "Settings", icon: IconSettings },
+  ];
+
+  const sampleNav: NavItem[] = [
+    { to: "/ui/foundations", label: "Foundations", icon: IconSwatch },
+    { to: "/ui/components", label: "Components", icon: IconComponents },
+    { to: "/ui/forms", label: "Forms", icon: IconForm },
+    { to: "/ui/board", label: "Board", icon: IconBoard },
+    { to: "/ui/timeline", label: "Timeline", icon: IconTimeline },
   ];
 
   const teamCounts = new Map<string, number>();
@@ -81,53 +120,37 @@ function Sidebar() {
       </form>
 
       <nav aria-label="Main">
-        <ul className="space-y-0.5">
-          {nav.map(({ to, label, icon: Icon, count }) => (
-            <li key={to}>
-              <NavLink
-                to={to}
-                end={to === "/"}
-                className={({ isActive }) =>
-                  cx("tap flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors", isActive ? "font-semibold text-ink" : "text-ink-soft hover:bg-paper-deep hover:text-ink")
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <Icon className={isActive ? "text-ink" : "text-pencil"} />
-                    <span className={cx("-mx-1 px-1", isActive && "mark")}>{label}</span>
-                    {count !== undefined && (
-                      <span className="mark num ml-auto px-1.5 text-badge font-semibold text-ink" aria-label={`${count} need you`}>
-                        {count}
-                      </span>
-                    )}
-                  </>
-                )}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
+        <NavList items={nav} />
       </nav>
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <p className="px-2.5 pb-1.5 text-xs text-pencil">Teams</p>
-        <ul className="space-y-0.5">
-          {state.teams.map((t) => (
-            <li key={t.id}>
-              <Link
-                to={`/users?team=${t.id}`}
-                aria-current={activeTeam === t.id ? "page" : undefined}
-                className={cx(
-                  "tap flex items-center gap-2.5 rounded-md px-2.5 py-1 text-sm transition-colors hover:bg-paper-deep hover:text-ink",
-                  activeTeam === t.id ? "font-semibold text-ink" : "text-ink-soft",
-                )}
-              >
-                <TeamTile color={t.color} />
-                <span className="truncate">{t.name}</span>
-                <span className="num ml-auto text-xs text-pencil">{teamCounts.get(t.id) ?? 0}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto">
+        <nav aria-labelledby={sampleId}>
+          <p id={sampleId} className="px-2.5 pb-1.5 text-xs text-pencil">
+            Sample UI
+          </p>
+          <NavList items={sampleNav} />
+        </nav>
+        <div>
+          <p className="px-2.5 pb-1.5 text-xs text-pencil">Teams</p>
+          <ul className="space-y-0.5">
+            {state.teams.map((t) => (
+              <li key={t.id}>
+                <Link
+                  to={`/users?team=${t.id}`}
+                  aria-current={activeTeam === t.id ? "page" : undefined}
+                  className={cx(
+                    "tap flex items-center gap-2.5 rounded-md px-2.5 py-1 text-sm transition-colors hover:bg-paper-deep hover:text-ink",
+                    activeTeam === t.id ? "font-semibold text-ink" : "text-ink-soft",
+                  )}
+                >
+                  <TeamTile color={t.color} />
+                  <span className="truncate">{t.name}</span>
+                  <span className="num ml-auto text-xs text-pencil">{teamCounts.get(t.id) ?? 0}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       {me && (
